@@ -1,0 +1,129 @@
+/* Cabinet joinery is separate from progress and the original coin graphics. */
+.wood-cabinet {
+ --walnut-grain:url("walnut-grain.svg");
+ --rail-size:clamp(8px,1.75vw,19px);
+ --shelf-light:#94603a;
+ --shelf-dark:#452718;
+ width:100%;
+ max-width:100%;
+ filter:drop-shadow(0 18px 20px #090b08a8);
+ margin-top:21px;
+}
+.cabinet-crown,.cabinet-plinth {
+ position:relative;
+ height:26px;
+ background:var(--walnut-grain) 50% 54% / 100% 158px,linear-gradient(#8b5635 0,#5d3420 49%,#351b10 66%,#805030 76%,#482719 95%);
+ border:1px solid #a06a43;
+ border-bottom-color:#29150d;
+ border-radius:7px 7px 3px 3px;
+ box-shadow:inset 0 2px 0 #e0a57551,inset 0 -3px 0 #1e100bb0,0 5px 8px #170c08b0;
+ z-index:1;
+}
+.cabinet-crown::after,.cabinet-plinth::after{
+ content:"";position:absolute;inset:5px 6px 3px;border-top:1px solid #e9b18164;border-bottom:1px solid #241008a0;border-radius:3px;pointer-events:none;
+}
+.cabinet-case {
+ display:grid;
+ gap:0;
+ margin-inline:3px;
+ padding:8px var(--rail-size) 11px;
+ background:var(--walnut-grain) center / 100% 280px,linear-gradient(90deg,#2c170e 0,#764928 1%,#9b6440 2.3%,#29150f 4.3%,#3a2416 95%,#98603c 98%,#4b2b1a 100%);
+ box-shadow:inset 1px 0 0 #b1754a,inset -1px 0 0 #b1754a;
+}
+.cabinet-plinth {
+ height:31px;
+ border-radius:3px 3px 7px 7px;
+ background:var(--walnut-grain) 50% 61% / 100% 175px,linear-gradient(#8e5936 0,#4c291a 41%,#73452c 52%,#442317 83%,#2c160d 100%);
+ box-shadow:inset 0 2px 0 #f1ad7859,inset 0 -3px 0 #1e100bb0,0 9px 13px #100a07a8;
+}
+.cabinet-shelf {
+ min-width:0;
+ border:1px solid #291810;
+ border-top-color:#885a39;
+ background:#281911;
+}
+.shelf-header {
+ min-width:0;
+ display:flex;align-items:center;justify-content:space-between;gap:8px;
+ padding:10px clamp(7px,2vw,17px);
+ background:var(--walnut-grain) 50% 42% / 100% 175px,linear-gradient(#6d4129,#57311f 87%,#382017);
+ box-shadow:inset 0 1px 0 #cd8b5966,inset 0 -2px 0 #291911aa;
+}
+.shelf-plaque {
+ position:relative; display:flex;align-items:center;
+ min-width:0;
+ padding:6px 20px 7px;
+ border:1px solid #d9ac73;border-radius:3px;
+ color:#302012;
+ background:linear-gradient(153deg,#c09b67,#e2bc84 24%,#b4834f 74%,#deb17a);
+ box-shadow:inset 0 0 0 1px #f6e0ae75,0 2px 3px #120900c2;
+}
+.shelf-plaque::before,.shelf-plaque::after{
+ content:"";width:5px;height:5px;position:absolute;top:50%;margin-top:-2.5px;border-radius:50%;
+ background:linear-gradient(153deg,#f5daa7 0,#735031 41%,#362314 51%,#b48651 61%);
+ box-shadow:0 0 0 .5px #543923,0 1px 1px #563522db;pointer-events:none;
+}
+.shelf-plaque::before{left:6px}.shelf-plaque::after{right:6px}
+.shelf-plaque p{font-size:.66rem;line-height:1.15;font-weight:830;letter-spacing:.085em;text-transform:uppercase;color:#442d1c}
+.shelf-plaque h2{font-family:Georgia,serif;font-size:clamp(1.02rem,3.1vw,1.44rem);line-height:1.12;font-weight:700;color:#2b1b0f;overflow-wrap:anywhere}
+.shelf-count{
+ font-size:.8rem;line-height:1.25;flex:none;font-weight:750;color:#f6e5cf;background:#3e251bbf;
+ border:1px solid #a87950;border-radius:5px;padding:5px 7px;text-align:center;
+}
+.shelf-bed {
+ background:
+  radial-gradient(ellipse at 50% 1%,#5b6a4b45,transparent 72%),
+  repeating-linear-gradient(118deg,#252c2200 0px,#252c2200 2px,#c8d6ad0c 3px,#252c2200 4px),
+  #22291f;
+ box-shadow:inset 0 9px 18px #090d07bf,inset 12px 0 16px #090e08b0,inset -12px 0 16px #090e08b0;
+}
+.shelf-grid {display:grid; grid-template-columns:repeat(6,minmax(0,1fr));gap:0;}
+.shelf-weight .shelf-grid {grid-template-columns:repeat(5,minmax(0,1fr))}
+.shelf-trek .shelf-grid {grid-template-columns:minmax(0,1fr)}
+.cabinet-slot {
+ display:flex;flex-direction:column;align-items:center;
+ position:relative;min-width:0;
+ padding:15px clamp(4px,1vw,12px) 15px;
+ text-align:center;
+}
+.cabinet-slot::after {
+ content:"";position:absolute;pointer-events:none;inset:auto 0 0;height:13px;
+ background:var(--walnut-grain) 53% 56% / 100% 112px,linear-gradient(#a36d44 0,#6c3e25 17%,#774829 72%,#3c1e13 100%);
+ border-top:1px solid #c69362;
+ box-shadow:0 3px 6px #09060390,inset 0 -1px 0 #28150e;
+}
+.shelf-trek .cabinet-slot::after {background-size:100% 184px,auto;}
+.cabinet-slot .coin-art-button {
+ display:grid;place-items:center;
+ position:relative;z-index:0;
+ width:min(100%,134px);min-height:0;aspect-ratio:1;border:none;border-radius:50%;
+ padding:8px;background:radial-gradient(circle,#161c13 60%,#353f2c 71%,#191f16 74%);
+ box-shadow:0 1px 0 #80906972,inset 0 3px 8px #0d0f09c2;
+}
+.cabinet-slot .coin-art-button .coin-face{width:100%}
+.cabinet-slot .coin-art-button:focus-visible {outline-offset:2px}
+.shelf-trek .coin-art-button{width:min(100%,149px)}
+.slot-label{padding:8px 2px 0;margin:3px 0 0;color:#f2e9d9;flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.slot-label h3 {font-family:Georgia,serif;font-size:clamp(.93rem,2.15vw,1.12rem);line-height:1.15;font-weight:700;overflow-wrap:anywhere;text-wrap:balance}
+.slot-label p {font-size:.79rem;line-height:1.28;color:#c9cbb9;text-wrap:balance}
+.slot-status {min-height:44px;display:flex;justify-content:center;align-items:center;gap:4px 8px;flex-wrap:wrap}
+.slot-state{font-size:.77rem;font-weight:750;color:#c7cbb8;display:inline-flex;gap:4px;align-items:center}
+.slot-state svg{width:12px;height:12px;vertical-align:middle}
+.slot-state.is-earned{color:#e3c987}
+.slot-status .btn {font-size:.79rem;min-height:44px;padding:4px 3px;color:#ffd09b}
+@media(max-width:760px){
+ .shelf-distance .shelf-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .shelf-weight .shelf-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:510px){
+ .cabinet-crown{height:20px}.cabinet-plinth{height:24px}
+ .cabinet-case{margin-inline:2px;padding-block:6px 8px}
+ .shelf-distance .shelf-grid,.shelf-weight .shelf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .shelf-header{padding-block:8px}
+ .shelf-plaque{padding-inline:16px}
+ .shelf-count{font-size:.74rem;padding:4px 5px}
+ .cabinet-slot{padding-top:12px}
+ .cabinet-slot .coin-art-button{width:min(100%,117px);padding:6px}
+ .shelf-trek .coin-art-button{width:min(100%,132px)}
+}
+@media(max-width:330px){.shelf-plaque h2{font-size:.94rem}.shelf-count{max-width:54px}}
