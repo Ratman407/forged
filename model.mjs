@@ -18,7 +18,7 @@ export const blank=()=>({entries:[],active:null,made:{}});
 const round=(x)=>Math.round(x*1000)/1000;
 export function progress(s){
  const distance=(kind)=>round(s.entries.reduce((a,e)=>a+(kind(e)?e.value:0),0));
- const km=distance(e=>e.kind==='daily'||e.kind==='walk');
+ const km=distance(e=>['walk','run','cycle','exercise'].includes(e.kind));
  const trek=distance(e=>e.kind==='walk'&&e.route===ROUTE);
  const weights=s.entries.filter(e=>e.kind==='weight').sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
  const current=weights[0]?.value??null, best=weights.length?Math.min(...weights.map(e=>e.value)):null;
@@ -38,11 +38,12 @@ export function validDate(x){
  return !Number.isNaN(d.valueOf())&&d.toISOString().slice(0,10)===x;
 }
 export function validValue(kind,n){
- return ['daily','walk','weight'].includes(kind)&&typeof n==='number'&&Number.isFinite(n)&&
+ return ['daily','walk','run','cycle','exercise','weight'].includes(kind)&&typeof n==='number'&&Number.isFinite(n)&&
   (kind==='weight'?n>=1&&n<=600:n>=.01&&n<=150);
 }
 export function add(state,entry){
- if(!validDate(entry.date)||!validValue(entry.kind,entry.value))throw Error('Invalid entry');
+ if(!validDate(entry.date)||!validValue(entry.kind,entry.value)||entry.kind==='daily')throw Error('Invalid entry');
+ if(entry.fingerprint&&state.entries.some(e=>e.fingerprint===entry.fingerprint))throw Error('This workout is already imported.');
  const entries=entry.kind==='weight'?state.entries.filter(x=>x.kind!=='weight'||x.date!==entry.date):[...state.entries];
  const route=entry.kind==='walk'&&state.active===ROUTE&&progress(state).trek<TARGET?ROUTE:null;
  return {...state,entries:[...entries,{...entry,route,value:round(entry.value)}]};

@@ -1,5 +1,6 @@
 import {renderJournal} from './kokoda-journal.mjs?v=2';
-import {BASE,GOAL,ROUTE,TARGET,evolution,forged,stops,blank,progress,activate,validDate,validValue,add,readLocal} from './model.mjs?v=2';
+import {BASE,GOAL,ROUTE,TARGET,evolution,forged,stops,blank,progress,activate,validDate,validValue,add,readLocal} from './model.mjs?v=3';
+import {parseGPX} from './gpx.mjs?v=1';
 const KEY='forged-progress-v1';
 let state=blank(),persistent=true;
 try{state=readLocal(localStorage.getItem(KEY));}catch{persistent=false;}
@@ -39,7 +40,7 @@ const fmt=new Intl.NumberFormat('en-AU',{maximumFractionDigits:2});
 const n=(v)=>fmt.format(v);
 const dateLabel=(s)=>new Intl.DateTimeFormat('en-AU',{day:'numeric',month:'short',year:'numeric'}).format(new Date(s+'T12:00:00'));
 const unit=(e)=>e.kind==='weight'?'kg':'km';
-const names={daily:'Everyday distance',walk:'Dedicated walk',weight:'Weigh-in'};
+const names={daily:'Old everyday distance (excluded)',walk:'Walk / hike',run:'Run',cycle:'Cycling',exercise:'Other distance exercise',weight:'Weigh-in'};
 const tabs=[['home','Today'],['expedition','Expedition'],['coins','Coins'],['log','Log']];
 const view=()=>tabs.map(([id])=>id).includes(location.hash.slice(1))?location.hash.slice(1):'home';
 function today(){
@@ -60,12 +61,12 @@ function head(k,title,desc){return '<header class="pagehead"><div class="eyebrow
 function records(limit,canDelete){
  const sorted=[...state.entries].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).slice(0,limit);
  if(!sorted.length)return '<p class="empty">Nothing logged yet. Your first entry goes here.</p>';
- return '<div class="records">'+sorted.map(e=>'<div class="record"><span class="record-icon">'+svg(e.kind==='daily'?'log':e.kind==='weight'?'scale':'walk')+'</span><div><strong>'+names[e.kind]+'</strong><span class="sub">'+dateLabel(e.date)+(e.route?' · Kokoda':'')+'</span></div><span class="value">'+n(e.value)+' '+unit(e)+'</span>'+(canDelete?'<button class="iconbutton" type="button" data-action="remove" data-id="'+e.id+'" aria-label="Delete '+names[e.kind]+' on '+dateLabel(e.date)+'">'+svg('trash')+'</button>':'')+'</div>').join('')+'</div>';
+ return '<div class="records">'+sorted.map(e=>'<div class="record"><span class="record-icon">'+svg(e.kind==='daily'?'log':e.kind==='weight'?'scale':'walk')+'</span><div><strong>'+names[e.kind]+'</strong><span class="sub">'+dateLabel(e.date)+(e.route?' · Kokoda':'')+(e.fingerprint?' · GPX'+(Number.isFinite(e.seconds)?' · '+duration(e.seconds):''):'')+'</span></div><span class="value">'+n(e.value)+' '+unit(e)+'</span>'+(e.fingerprint?'<button class="btn quiet" type="button" data-action="view-gpx" data-id="'+e.id+'">View</button>':'')+(canDelete?'<button class="iconbutton" type="button" data-action="remove" data-id="'+e.id+'" aria-label="Delete '+names[e.kind]+' on '+dateLabel(e.date)+'">'+svg('trash')+'</button>':'')+'</div>').join('')+'</div>';
 }
 function home(p){
  const next=evolution.find(([, ,goal])=>p.km<goal), ev=next??evolution.at(-1), active=state.active===ROUTE;
  const wl=p.current===null?'No weigh-in logged':n(p.current)+' kg latest';
- return '<section class="hero"><div><div class="eyebrow">THE PROGRESS TRACKER</div><h1>Earn your<br>progress.</h1><p>Walk a little further. Unlock the next coin. Give every kilometre a place to go.</p>'+button(svg('plus')+' Log progress','log','primary')+'</div>' +heroCoin(ev[0],ev[1])+'</section>'+
+ return '<section class="hero"><div><div class="eyebrow">THE PROGRESS TRACKER</div><h1>Earn your<br>progress.</h1><p>Walk a little further. Unlock the next coin. Give every kilometre a place to go.</p>'+button('Import GPX','gpx','primary')+' '+button(svg('plus')+' Log manually','log','ghost')+'</div>' +heroCoin(ev[0],ev[1])+'</section>'+
  '<section class="section"><div class="section-title"><h2>Your progress</h2></div><div class="stats">'+
  '<article class="card"><div class="kicker">EVOLUTION</div><h3>'+ev[1]+'</h3><div class="number">'+n(p.km)+' <span>/ '+n(ev[2])+' km</span></div>'+meter(p.km,ev[2])+'<p class="caption">'+(next?'Next coin at '+n(ev[2])+' km':'All six coins earned')+'</p></article>'+
  '<article class="card"><div class="kicker">EXPEDITION</div><h3>Kokoda</h3><div class="number">'+n(Math.min(p.trek,TARGET))+' <span>/ 96 km</span></div>'+meter(p.trek,TARGET,true)+'<p class="caption">'+(p.trek>=TARGET?'Expedition complete':active?'Dedicated walks only':'Ready to start')+'</p></article>'+
@@ -75,9 +76,9 @@ function home(p){
 function expedition(p){
  const active=state.active===ROUTE, complete=p.trek>=TARGET;
  return '<section class="exp-hero"><div><div class="eyebrow">IN THEIR FOOTSTEPS</div><h1>Kokoda</h1><p>Kokoda Station to Owers’ Corner · 96 km<br>Papua New Guinea · A virtual expedition</p>'+
- (complete?'<div class="tools"><span class="tag">COMPLETE</span></div>':active?button(svg('plus')+' Log dedicated walk','walk','primary'):button('Start Kokoda','start','primary'))+'</div>' +heroCoin(ROUTE,'Kokoda · 1942')+'</section>'+
+ (complete?'<div class="tools"><span class="tag">COMPLETE</span></div>':active?button('Import GPX walk','gpx','primary')+' '+button('Log manually','walk','ghost'):button('Start Kokoda','start','primary'))+'</div>' +heroCoin(ROUTE,'Kokoda · 1942')+'</section>'+
  '<section class="section"><div class="section-title"><h2>Route progress</h2><span class="tag">'+n(Math.min(TARGET,p.trek))+' / 96 km</span></div>'+meter(p.trek,TARGET,true)+
- '<p class="fine">Only dedicated walks logged while Kokoda is active advance the route. Everyday distance still counts toward Evolution.</p></section>'+
+ '<p class="fine">Only dedicated walks logged while Kokoda is active advance the route. Walking and other dedicated distance exercise count towards Evolution; ordinary daily distance does not.</p></section>'+
  renderJournal(p.trek,active||complete)+
  '<section class="section"><div class="section-title"><h2>Checkpoints</h2><span class="kicker">'+(active||complete?stops.filter(([km])=>p.trek>=km).length:0)+' / '+stops.length+' unlocked</span></div>'+
  '<div class="checkpoints">'+stops.map(([km,title,body])=>{const unlocked=(active||complete)&&p.trek>=km;return '<article class="checkpoint '+(unlocked?'unlocked':'')+'"><span class="bullet">'+svg(unlocked?'check':'lock')+'</span><div><h3>'+title+'</h3><p>'+(unlocked?body:'Unlocks at '+km+' km')+'</p></div><span class="tag neutral">'+km+' km</span></article>';}).join('')+'</div>'+
@@ -85,7 +86,7 @@ function expedition(p){
 }
 function coinNeed(f){
  const threshold=f.item[2];
- return f.key==='weight'?'Weigh in at '+n(threshold)+' kg or below':f.key==='trek'?'Finish the 96 km expedition':n(threshold)+' km total distance';
+ return f.key==='weight'?'Weigh in at '+n(threshold)+' kg or below':f.key==='trek'?'Finish the 96 km expedition':n(threshold)+' km dedicated exercise';
 }
 function cabinet(p){
  const earned=new Set(p.earned);
@@ -136,8 +137,8 @@ coinDialog.addEventListener('click',ev=>{
  face=btn.dataset.side;renderCoin();
 });
 function logbook(){
- return head('FIELD LOG','Activity log','Log everyday distance, dedicated walks and weigh-ins. No data is imported automatically.')+
- '<div class="tools">'+button(svg('plus')+' Log progress','log','primary')+button('Export log (CSV)','export','ghost')+'</div>'+
+ return head('FIELD LOG','Activity log','Import GPX workouts or enter dedicated exercise and weigh-ins. Everyday distance does not count.')+
+ '<div class="tools">'+button(svg('plus')+' Log progress','log','primary')+button('Import GPX','gpx','primary')+button('Export log (CSV)','export','ghost')+'</div>'+
  '<p class="note'+(persistent?'':' error')+'">'+(persistent?'Entries are saved in this browser only. They don’t sync to another phone or to Apple Health. Export a copy if you want to keep the records.':'This browser is blocking permanent storage. Export the log before you leave this page.')+'</p>'+
  '<section class="section"><div class="section-title"><h2>All entries</h2><span class="kicker">'+state.entries.length+' TOTAL</span></div>'+records(Infinity,true)+'</section>';
 }
@@ -147,8 +148,10 @@ function render(){
  main.innerHTML={home,expedition,coins:cabinet,log:logbook}[v](p);
 }
 const hints={
- daily:'Enter only the extra everyday kilometres, not walks you log separately.',
- walk:'This counts toward Evolution too. Don’t include the same walk in everyday distance.',
+ walk:'Dedicated walks and hikes count towards Evolution and active Kokoda. Treadmill walks count too.',
+ run:'Running counts towards Evolution only.',
+ cycle:'Cycling counts towards Evolution only.',
+ exercise:'Enter distance from intentional exercise, not everyday activity. Counts towards Evolution only.',
  weight:'One weigh-in per date. Saving another on the same date replaces it.'
 };
 function updateForm(){
@@ -159,7 +162,7 @@ function updateForm(){
  $('formError').textContent='';
 }
 function openLog(kind){
- form.reset();$('kind').value=kind??'daily';$('date').value=today();$('date').max=today();
+ form.reset();$('kind').value=kind??'walk';$('date').value=today();$('date').max=today();
  updateForm();dialog.showModal();$('kind').focus();
 }
 $('kind').addEventListener('change',updateForm);
@@ -177,8 +180,59 @@ form.addEventListener('submit',ev=>{
  const unlocked=progress(state).earned.filter(x=>!prev.includes(x));
  announce((persistent?'Entry saved.':'Entry added, but not saved permanently.')+(unlocked.length?' New coin unlocked.':''));
 });
+
+let pendingGPX=null,importGeneration=0;
+const gpxDialog=$('gpxDialog'),gpxForm=$('gpxForm');
+function duration(s){const v=Math.max(0,Math.round(s));return Math.floor(v/3600)+':'+String(Math.floor(v/60)%60).padStart(2,'0')+':'+String(v%60).padStart(2,'0');}
+function sketchHTML(sketch){
+ if(!Array.isArray(sketch))return '';
+ const paths=sketch.slice(0,100).filter(s=>Array.isArray(s)&&s.length>1).map(s=>{
+  const pts=s.filter(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)).map(p=>p.map(x=>Math.max(0,Math.min(320,x))).join(',')).join(' ');
+  return '<polyline points="'+pts+'" fill="none" stroke="#bed1a4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+ }).join('');
+ return '<svg class="gpx-sketch" viewBox="0 0 320 180" role="img" aria-label="Recorded route outline, not a street map">'+paths+'</svg><p class="fine">Route outline · no street map</p>';
+}
+function summaryHTML(w){const km=w.km??w.value;return '<p><strong>'+n(km)+' km</strong> · '+duration(w.seconds)+' elapsed · '+n(km/(w.seconds/3600))+' km/h avg</p><p class="fine">'+dateLabel(w.date)+(w.points?' · '+w.points+' GPS points':'')+'</p>'+sketchHTML(w.sketch);}
+function openGPX(){
+ importGeneration++;pendingGPX=null;gpxForm.reset();$('gpxError').textContent='';$('gpxSummary').innerHTML='';$('gpxSave').disabled=true;gpxDialog.showModal();
+}
+$('closeGPX').addEventListener('click',()=>gpxDialog.close());
+gpxDialog.addEventListener('close',()=>{importGeneration++;pendingGPX=null;});
+$('gpxFile').addEventListener('change',async()=>{
+ const generation=++importGeneration,file=$('gpxFile').files[0];pendingGPX=null;$('gpxSave').disabled=true;$('gpxSummary').innerHTML='';$('gpxError').textContent='';
+ if(!file)return;
+ try{
+  if(file.size>12*1024*1024)throw Error('Choose a GPX file smaller than 12 MB.');
+  const parsed=await parseGPX(await file.text());
+  if(generation!==importGeneration)return;
+  if(!validDate(parsed.date)||parsed.date>today()||parsed.end>Date.now()+300000)throw Error('Workout date is in the future.');
+  if(state.entries.some(e=>e.fingerprint===parsed.fingerprint))throw Error('This workout is already imported.');
+  pendingGPX=parsed;$('gpxSummary').innerHTML=summaryHTML(parsed);$('gpxSave').disabled=false;
+ }catch(e){if(generation===importGeneration)$('gpxError').textContent=e.message||'Could not read this GPX.';}
+});
+gpxForm.addEventListener('submit',ev=>{
+ ev.preventDefault();if(!pendingGPX)return;
+ const w=pendingGPX,kind=$('gpxKind').value;
+ if(!['walk','run','cycle','exercise'].includes(kind))return;
+ if(state.entries.some(e=>e.fingerprint===w.fingerprint)){$('gpxError').textContent='This workout is already imported.';return;}
+ if(state.entries.some(e=>!e.fingerprint&&e.kind===kind&&e.date===w.date&&Math.abs(e.value-w.km)<.1)&&!confirm('A similar manual workout exists on this date. Import anyway?'))return;
+ const previous=progress(state);
+ const id=globalThis.crypto?.randomUUID?.()??('e'+Date.now().toString(36)+Math.random().toString(36).slice(2));
+ state=add(state,{id,kind,value:w.km,date:w.date,created:Date.now(),fingerprint:w.fingerprint,seconds:w.seconds,points:w.points,sketch:w.sketch});
+ save();gpxDialog.close();render();
+ const p=progress(state),coins=p.earned.some(x=>!previous.earned.includes(x));
+ announce((persistent?'GPX workout saved.':'Workout added but storage failed.')+(coins?' New coin unlocked.':''));
+});
+function showGPX(id){
+ const w=state.entries.find(e=>e.id===id&&e.fingerprint);
+ if(!w)return;
+ $('workoutSummary').innerHTML='<h3>'+names[w.kind]+'</h3>'+summaryHTML(w);
+ $('workoutDialog').showModal();
+}
+$('closeWorkout').addEventListener('click',()=>$('workoutDialog').close());
+
 function exportLog(){
- const csv=['date,type,value,unit,expedition',...state.entries.map(e=>[e.date,e.kind,e.value,unit(e),e.route??''].join(','))].join('\r\n');
+ const csv=['date,type,value,unit,expedition,duration_seconds,source,fingerprint',...state.entries.map(e=>[e.date,e.kind,e.value,unit(e),e.route??'',e.seconds??'',e.fingerprint?'GPX':'manual',e.fingerprint??''].join(','))].join('\r\n');
  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
  const a=document.createElement('a');a.href=url;a.download='forged-log-'+today()+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
  announce('Log exported.');
@@ -190,6 +244,8 @@ document.addEventListener('click',ev=>{
  switch(x.dataset.action){
   case 'coin':showCoin(id,x);break;
   case 'log':openLog();break;
+  case 'gpx':openGPX();break;
+  case 'view-gpx':showGPX(id);break;
   case 'walk':openLog('walk');break;
   case 'start':state=activate(state,ROUTE);save();render();main.querySelector('h1')?.focus();announce('Kokoda started. Kokoda Station unlocked.');break;
   case 'made':

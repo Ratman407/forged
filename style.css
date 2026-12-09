@@ -43,3 +43,5 @@ dialog{border:1px solid #566151;border-radius:19px;background:#242b23;color:var(
 @media(max-width:510px){.coin-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.coin-art-button{padding:13px 10px 16px}.coin-art-button .coin-face{width:min(100%,128px)}.hero-coin{width:clamp(93px,31vw,132px);padding:7px}.hero-coin>span:last-child{font-size:.63rem}.tile-info{padding:11px 9px 5px}.tile-footer{padding-inline:9px}.coin-preview .coin-face{width:min(100%,210px)}.coin-preview{padding-block:14px 20px}}
 @media(max-width:340px){.hero-coin{display:none}}
 @media(prefers-reduced-motion:reduce){.coin-art-button .coin-face{transition:none}}
+
+#gpxFile{height:auto;min-height:48px;padding:10px;margin-bottom:12px} .gpx-summary{margin-top:15px} .gpx-sketch{display:block;width:100%;max-height:220px;background:#171b17;border:1px solid var(--line);border-radius:10px;margin-top:10px} .record .btn.quiet{min-width:40px;font-size:.8rem} @media(max-width:380px){.record{flex-wrap:wrap}}
