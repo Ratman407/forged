@@ -1,4 +1,4 @@
-import {renderJournal} from './kokoda-journal.mjs';
+import {renderJournal} from './kokoda-journal.mjs?v=2';
 import {BASE,GOAL,ROUTE,TARGET,evolution,forged,stops,blank,progress,activate,validDate,validValue,add,readLocal} from './model.mjs?v=2';
 const KEY='forged-progress-v1';
 let state=blank(),persistent=true;

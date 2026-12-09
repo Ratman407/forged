@@ -18,3 +18,11 @@
 .journal-content figcaption{margin-top:.5rem}
 .journal-reflection{border-left:3px solid #9e753d;background:#e8daba;padding:.5rem .75rem}
 @media(max-width:380px){.journal-locked{padding-inline:.85rem;grid-template-columns:3.55rem minmax(0,1fr) auto;gap:.25rem}.journal-km{min-width:3.65rem}.journal-pages summary{padding-inline:.65rem}}
+
+.field-letter{position:relative;background:#f7ecd3;color:#3b2c20;border:1px solid #b6a17a;border-radius:3px;padding:clamp(1rem,4vw,2rem);margin:0 0 1.75rem;box-shadow:0 3px 8px #4e392019;background-image:repeating-linear-gradient(0deg,transparent,transparent 29px,#b8a08014 30px)}
+.field-letter .letter-meta{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;border-bottom:1px solid #c9b68d;padding-bottom:.65rem;margin-bottom:1.15rem;color:#745c3e;font:700 .7rem/1.5 system-ui,sans-serif;letter-spacing:.1em}
+.field-letter .letter-date{font-style:italic;margin-bottom:.25rem}
+.field-letter .letter-from{font: .8rem/1.4 system-ui,sans-serif;color:#725a3e;margin-bottom:1.25rem}
+.field-letter .letter-signature{white-space:pre-line;font-style:italic;margin-top:1rem}
+.field-letter .letter-fiction{font: .75rem/1.5 system-ui,sans-serif;color:#6f593d;border-top:1px solid #c9b68d;padding-top:.75rem;margin-top:1.25rem;margin-bottom:0}
+.history-heading{font:700 1.15rem/1.4 system-ui,sans-serif;margin:0 0 .75rem}
